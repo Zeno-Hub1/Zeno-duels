@@ -1,0 +1,164 @@
+-- [[ ZENO DUELS - ULTIMATE MINIMIZABLE GUI ]]
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local char, hrp, hum
+
+local Config = {
+    Speed = false, SpeedVal = 120,
+    JumpPower = 50,
+    Gravity = 196.2,
+    Spin = false, SpinVal = 50,
+    AutoGrab = false,
+    Protect = false,
+    ESP = false,
+    Minimized = false
+}
+
+local function syncChar()
+    char = player.Character or player.CharacterAdded:Wait()
+    hrp = char:WaitForChild("HumanoidRootPart", 5)
+    hum = char:WaitForChild("Humanoid", 5)
+end
+syncChar()
+
+-- [[ UI BASE ]]
+local sg = Instance.new("ScreenGui", player.PlayerGui)
+sg.Name = "ZenoModernV3"
+sg.ResetOnSpawn = false
+
+local main = Instance.new("Frame", sg)
+main.Size = UDim2.fromOffset(500, 400)
+main.Position = UDim2.new(0.5, -250, 0.5, -200)
+main.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+main.BorderSizePixel = 0
+main.ClipsDescendants = true
+local mainStroke = Instance.new("UIStroke", main)
+mainStroke.Color = Color3.fromRGB(200, 0, 0)
+mainStroke.Thickness = 2
+Instance.new("UICorner", main).CornerRadius = UDim.new(0, 10)
+
+-- [[ MINIMIZE BUTTON ]]
+local minBtn = Instance.new("TextButton", main)
+minBtn.Size = UDim2.fromOffset(30, 30)
+minBtn.Position = UDim2.new(1, -40, 0, 10)
+minBtn.BackgroundColor3 = Color3.fromRGB(30, 0, 0)
+minBtn.Text = "-"
+minBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+minBtn.Font = Enum.Font.GothamBold
+minBtn.TextSize = 20
+Instance.new("UICorner", minBtn)
+
+local openBtn = Instance.new("TextButton", sg)
+openBtn.Size = UDim2.fromOffset(100, 40)
+openBtn.Position = UDim2.new(0.5, -50, 0, 20)
+openBtn.BackgroundColor3 = Color3.fromRGB(15, 0, 0)
+openBtn.Text = "ZENO"
+openBtn.TextColor3 = Color3.fromRGB(255, 0, 0)
+openBtn.Font = Enum.Font.GothamBold
+openBtn.Visible = false
+local openStroke = Instance.new("UIStroke", openBtn)
+openStroke.Color = Color3.fromRGB(255, 0, 0)
+Instance.new("UICorner", openBtn)
+
+-- Minimize Logic
+minBtn.MouseButton1Click:Connect(function()
+    main.Visible = false
+    openBtn.Visible = true
+end)
+
+openBtn.MouseButton1Click:Connect(function()
+    main.Visible = true
+    openBtn.Visible = false
+end)
+
+-- [[ CONTENT CONTAINER ]]
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1, -80, 0, 50)
+title.Position = UDim2.fromOffset(20, 0)
+title.Text = "ZENO DUELS"
+title.TextColor3 = Color3.fromRGB(255, 0, 0)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 22
+title.TextXAlignment = Enum.TextXAlignment.Left
+title.BackgroundTransparency = 1
+
+local container = Instance.new("ScrollingFrame", main)
+container.Size = UDim2.new(1, -20, 1, -70)
+container.Position = UDim2.fromOffset(10, 60)
+container.BackgroundTransparency = 1
+container.CanvasSize = UDim2.new(0, 0, 1.2, 0)
+container.ScrollBarThickness = 2
+
+local grid = Instance.new("UIGridLayout", container)
+grid.CellSize = UDim2.new(0.48, 0, 0, 60)
+grid.CellPadding = UDim2.new(0.02, 0, 0.02, 0)
+
+-- [[ UI HELPERS (Toggle/Slider) ]]
+local function createToggle(name, configKey)
+    local frame = Instance.new("Frame", container)
+    frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    Instance.new("UICorner", frame)
+    local label = Instance.new("TextLabel", frame); label.Size = UDim2.new(0.6, 0, 1, 0); label.Position = UDim2.fromOffset(10, 0); label.Text = name; label.TextColor3 = Color3.new(1, 1, 1); label.Font = Enum.Font.GothamMedium; label.TextXAlignment = Enum.TextXAlignment.Left; label.BackgroundTransparency = 1
+    local switch = Instance.new("TextButton", frame); switch.Size = UDim2.new(0, 40, 0, 20); switch.Position = UDim2.new(1, -50, 0.5, -10); switch.BackgroundColor3 = Config[configKey] and Color3.fromRGB(200, 0, 0) or Color3.fromRGB(50, 50, 50); switch.Text = ""; Instance.new("UICorner", switch).CornerRadius = UDim.new(1, 0)
+    switch.MouseButton1Click:Connect(function()
+        Config[configKey] = not Config[configKey]
+        switch.BackgroundColor3 = Config[configKey] and Color3.fromRGB(200, 0, 0) or Color3.fromRGB(50, 50, 50)
+    end)
+end
+
+local function createSlider(name, min, max, configKey)
+    local frame = Instance.new("Frame", container); frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25); Instance.new("UICorner", frame)
+    local label = Instance.new("TextLabel", frame); label.Size = UDim2.new(1, -10, 0, 25); label.Position = UDim2.fromOffset(10, 5); label.Text = name .. ": " .. Config[configKey]; label.TextColor3 = Color3.new(0.8, 0.8, 0.8); label.Font = Enum.Font.Gotham; label.TextSize = 12; label.TextXAlignment = Enum.TextXAlignment.Left; label.BackgroundTransparency = 1
+    local bar = Instance.new("Frame", frame); bar.Size = UDim2.new(0.8, 0, 0, 4); bar.Position = UDim2.new(0.1, 0, 0.7, 0); bar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    local fill = Instance.new("Frame", bar); fill.Size = UDim2.new((Config[configKey]-min)/(max-min), 0, 1, 0); fill.BackgroundColor3 = Color3.fromRGB(200, 0, 0); fill.BorderSizePixel = 0
+    local trigger = Instance.new("TextButton", bar); trigger.Size = UDim2.new(1, 0, 3, 0); trigger.Position = UDim2.new(0,0,-1,0); trigger.BackgroundTransparency = 1; trigger.Text = ""
+    local function update(input)
+        local pos = math.clamp((input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+        fill.Size = UDim2.new(pos, 0, 1, 0)
+        local val = math.floor(min + (pos * (max - min)))
+        Config[configKey] = val
+        label.Text = name .. ": " .. val
+        if configKey == "Gravity" then workspace.Gravity = val end
+    end
+    trigger.MouseButton1Down:Connect(function()
+        local moveConn; moveConn = UIS.InputChanged:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseMovement then update(input) end end)
+        local endConn; endConn = UIS.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.MouseButton1 then moveConn:Disconnect(); endConn:Disconnect() end end)
+    end)
+end
+
+-- [[ BUILD ELEMENTS ]]
+createToggle("SPEED BOOST", "Speed")
+createSlider("BOOST SPEED", 16, 300, "SpeedVal")
+createToggle("SPIN BOT", "Spin")
+createSlider("SPIN SPEED", 0, 200, "SpinVal")
+createSlider("GRAVITY", 0, 196, "Gravity")
+createToggle("VISUAL ESP", "ESP")
+createToggle("AUTO GRAB", "AutoGrab")
+createToggle("PROTECT MODE", "Protect")
+
+-- [[ CORE LOGIC ]]
+RunService.Heartbeat:Connect(function()
+    if not hum or not hrp then return end
+    if Config.Speed and hum.MoveDirection.Magnitude > 0 then
+        hrp.CFrame = hrp.CFrame + (hum.MoveDirection * (Config.SpeedVal / 100))
+    end
+    if Config.Spin then hrp.RotVelocity = Vector3.new(0, Config.SpinVal, 0) end
+end)
+
+-- Dragging Logic for Main and Open Button
+local function makeDraggable(obj)
+    local dragging, dragStart, startPos
+    obj.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true; dragStart = i.Position; startPos = obj.Position end end)
+    UIS.InputChanged:Connect(function(i) if dragging and i.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = i.Position - dragStart
+        obj.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end end)
+    UIS.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end end)
+end
+
+makeDraggable(main)
+makeDraggable(openBtn)
+player.CharacterAdded:Connect(syncChar)
